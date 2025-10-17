@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Regresi Linier</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2ecc71;
+            --accent-color: #e74c3c;
+            --text-color: #2c3e50;
+            --light-bg: #ecf0f1;
+            --white: #ffffff;
+            --card-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(30deg);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .app-description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section, .result-section {
+            background-color: var(--white);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s ease;
+        }
+        
+        .input-section:hover, .result-section:hover {
+            transform: translateY(-5px);
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary-color);
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title::before {
+            content: '➤';
+            margin-right: 10px;
+            color: var(--accent-color);
+        }
+        
+        .data-input {
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            display: flex;
+            margin-bottom: 15px;
+        }
+        
+        .input-group input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin-right: 10px;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        
+        .input-group input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+            outline: none;
+        }
+        
+        .btn {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary-color), #2980b9);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(to right, #2980b9, var(--primary-color));
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(to right, #95a5a6, #7f8c8d);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(to right, #7f8c8d, #95a5a6);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .btn-success {
+            background: linear-gradient(to right, var(--secondary-color), #27ae60);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(to right, #27ae60, var(--secondary-color));
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .data-points {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        
+        .data-point {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+        
+        .data-point:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .data-point:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .chart-container {
+            margin-top: 20px;
+            height: 400px;
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .results {
+            margin-top: 20px;
+        }
+        
+        .result-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: linear-gradient(to right, #f8f9fa, #e9ecef);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-color);
+            transition: transform 0.2s;
+        }
+        
+        .result-item:hover {
+            transform: translateX(5px);
+        }
+        
+        .result-label {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        
+        .developer-info {
+            background: linear-gradient(135deg, var(--white), #f8f9fa);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .developer-info:hover {
+            transform: translateY(-5px);
+        }
+        
+        .qr-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+            border: 2px solid var(--primary-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .qr-info {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #ddd;
+        }
+        
+        .error-message {
+            color: var(--accent-color);
+            margin-top: 5px;
+            font-size: 0.9rem;
+            padding: 8px;
+            background-color: #ffeaea;
+            border-radius: 4px;
+            border-left: 3px solid var(--accent-color);
+        }
+        
+        .success-message {
+            color: var(--secondary-color);
+            margin-top: 5px;
+            font-size: 0.9rem;
+            padding: 8px;
+            background-color: #eaffea;
+            border-radius: 4px;
+            border-left: 3px solid var(--secondary-color);
+        }
+        
+        .remove-point {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-color), #2980b9);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .developer-text {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #2c3e50;
+            line-height: 1.4;
+        }
+
+        .qr-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Aplikasi Regresi Linier</h1>
+            <p class="app-description">Visualisasi dan kalkulasi regresi linier dengan input data interaktif</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="input-section">
+                <h2 class="section-title">Input Data</h2>
+                <div class="data-input">
+                    <div class="input-group">
+                        <input type="number" id="x-input" placeholder="Nilai X" step="any">
+                        <input type="number" id="y-input" placeholder="Nilai Y" step="any">
+                        <button id="add-point" class="btn btn-primary">➕ Tambah</button>
+                    </div>
+                    <div id="input-error" class="error-message"></div>
+                </div>
+                
+                <div class="data-points" id="data-points-container">
+                    <div class="data-point">
+                        <span><strong>X</strong></span>
+                        <span><strong>Y</strong></span>
+                        <span><strong>Aksi</strong></span>
+                    </div>
+                </div>
+                
+                <div class="buttons">
+                    <button id="calculate" class="btn btn-primary">📊 Hitung Regresi</button>
+                    <button id="reset" class="btn btn-secondary">🔄 Reset Data</button>
+                </div>
+            </div>
+            
+            <div class="result-section">
+                <h2 class="section-title">Hasil Perhitungan</h2>
+                
+                <div class="results">
+                    <div class="result-item">
+                        <div class="result-label">Persamaan Garis Regresi:</div>
+                        <div id="regression-equation">-</div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-label">Koefisien Korelasi (r):</div>
+                        <div id="correlation-coefficient">-</div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-label">Koefisien Determinasi (r²):</div>
+                        <div id="determination-coefficient">-</div>
+                    </div>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-label">Jumlah Data</div>
+                        <div class="stat-value" id="data-count">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Rata-rata X</div>
+                        <div class="stat-value" id="mean-x">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Rata-rata Y</div>
+                        <div class="stat-value" id="mean-y">-</div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="regression-chart"></canvas>
+                </div>
+                
+                <div class="buttons">
+                    <button id="save-chart" class="btn btn-success">💾 Simpan Grafik</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="developer-info">
+            <h2 class="section-title">Informasi Developer</h2>
+            <div class="qr-container">
+                <div class="qr-code" id="qr-code">
+                    <!-- QR Code akan ditampilkan di sini -->
+                </div>
+                <div class="developer-text">
+                    <strong>Rahman Rahmadhana S.</strong><br>
+                    NIM: 230210101157
+                </div>
+                <div class="qr-info">
+                    <p><strong>Scan QR Code untuk melihat informasi developer</strong></p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>&copy; 2023 Aplikasi Regresi Linier - Dibuat dengan HTML, CSS, dan JavaScript</p>
+        </footer>
+    </div>
+
+    <script>
+        // Data points array
+        let dataPoints = [];
+        
+        // Chart instance
+        let regressionChart = null;
+        
+        // DOM Elements
+        const xInput = document.getElementById('x-input');
+        const yInput = document.getElementById('y-input');
+        const addPointBtn = document.getElementById('add-point');
+        const calculateBtn = document.getElementById('calculate');
+        const resetBtn = document.getElementById('reset');
+        const saveChartBtn = document.getElementById('save-chart');
+        const dataPointsContainer = document.getElementById('data-points-container');
+        const inputError = document.getElementById('input-error');
+        const regressionEquation = document.getElementById('regression-equation');
+        const correlationCoefficient = document.getElementById('correlation-coefficient');
+        const determinationCoefficient = document.getElementById('determination-coefficient');
+        const dataCount = document.getElementById('data-count');
+        const meanX = document.getElementById('mean-x');
+        const meanY = document.getElementById('mean-y');
+        const qrCodeContainer = document.getElementById('qr-code');
+
+        // Generate QR Code menggunakan Google Charts API
+        function generateQRCode() {
+            const developerInfo = "Developer: Rahman Rahmadhana Sujiwanto\nNIM: 230210101157\nAplikasi Regresi Linier\n© 2023";
+            
+            // Encode text untuk URL
+            const encodedText = encodeURIComponent(developerInfo);
+            
+            // Buat URL Google Charts API untuk QR Code
+            const qrCodeUrl = `https://chart.googleapis.com/chart?chs=200x200&cht=qr&chl=${encodedText}&choe=UTF-8`;
+            
+            // Buat elemen img untuk QR Code
+            const qrImage = document.createElement('img');
+            qrImage.src = qrCodeUrl;
+            qrImage.alt = "QR Code Informasi Developer";
+            qrImage.className = "qr-image";
+            qrImage.onload = function() {
+                console.log("QR Code berhasil dimuat dari Google Charts API");
+            };
+            qrImage.onerror = function() {
+                console.error("Gagal memuat QR Code dari Google Charts API");
+                // Fallback ke QR code sederhana
+                createSimpleQRCode();
+            };
+            
+            // Kosongkan container dan tambahkan QR code
+            qrCodeContainer.innerHTML = '';
+            qrCodeContainer.appendChild(qrImage);
+        }
+
+        // Fallback: Buat QR code sederhana menggunakan canvas
+        function createSimpleQRCode() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 180;
+                canvas.height = 180;
+                const ctx = canvas.getContext('2d');
+                
+                // Background putih
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, 180, 180);
+                
+                // Pattern QR code sederhana
+                ctx.fillStyle = '#000000';
+                
+                // Position detection patterns (kotak di 3 sudut)
+                // Sudut kiri atas
+                ctx.fillRect(10, 10, 35, 35);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(15, 15, 25, 25);
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(20, 20, 15, 15);
+                
+                // Sudut kanan atas
+                ctx.fillRect(135, 10, 35, 35);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(140, 15, 25, 25);
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(145, 20, 15, 15);
+                
+                // Sudut kiri bawah
+                ctx.fillRect(10, 135, 35, 35);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(15, 140, 25, 25);
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(20, 145, 15, 15);
+                
+                // Timing patterns
+                ctx.fillStyle = '#000000';
+                for (let i = 0; i < 7; i++) {
+                    ctx.fillRect(50 + i * 10, 10, 5, 5);
+                    ctx.fillRect(10, 50 + i * 10, 5, 5);
+                }
+                
+                // Data pattern sederhana
+                const dataPattern = [
+                    [1,0,1,0,1,0,1],
+                    [0,1,0,1,0,1,0],
+                    [1,0,1,0,1,0,1],
+                    [0,1,0,1,0,1,0],
+                    [1,0,1,0,1,0,1],
+                    [0,1,0,1,0,1,0],
+                    [1,0,1,0,1,0,1]
+                ];
+                
+                for (let i = 0; i < 7; i++) {
+                    for (let j = 0; j < 7; j++) {
+                        if (dataPattern[i][j] === 1) {
+                            ctx.fillRect(60 + j * 10, 60 + i * 10, 5, 5);
+                        }
+                    }
+                }
+                
+                // Border
+                ctx.strokeStyle = '#3498db';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(0, 0, 180, 180);
+                
+                qrCodeContainer.innerHTML = '';
+                qrCodeContainer.appendChild(canvas);
+                
+                console.log("QR Code sederhana berhasil dibuat");
+                
+            } catch (error) {
+                console.error("Error creating simple QR code:", error);
+                // Final fallback - tampilkan teks saja
+                qrCodeContainer.innerHTML = `
+                    <div style="text-align: center; color: #2c3e50; padding: 20px;">
+                        <div style="font-size: 14px; margin-bottom: 10px;">
+                            <strong>QR Code</strong>
+                        </div>
+                        <div style="font-size: 12px;">
+                            Rahman Rahmadhana S.<br>
+                            NIM: 230210101157
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Event Listeners
+        addPointBtn.addEventListener('click', addDataPoint);
+        calculateBtn.addEventListener('click', calculateRegression);
+        resetBtn.addEventListener('click', resetData);
+        saveChartBtn.addEventListener('click', saveChart);
+        
+        // Allow Enter key to add data point
+        xInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addDataPoint();
+            }
+        });
+        
+        yInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addDataPoint();
+            }
+        });
+        
+        // Functions
+        function addDataPoint() {
+            const xValue = parseFloat(xInput.value);
+            const yValue = parseFloat(yInput.value);
+            
+            // Validate input
+            if (isNaN(xValue) || isNaN(yValue)) {
+                showError('Masukkan nilai X dan Y yang valid');
+                return;
+            }
+            
+            // Add to data points array
+            dataPoints.push({ x: xValue, y: yValue });
+            
+            // Update UI
+            updateDataPointsList();
+            updateStats();
+            
+            // Clear inputs and error
+            xInput.value = '';
+            yInput.value = '';
+            clearError();
+            
+            // Focus back to X input
+            xInput.focus();
+        }
+        
+        function updateDataPointsList() {
+            // Clear existing list (except header)
+            const header = dataPointsContainer.firstElementChild;
+            dataPointsContainer.innerHTML = '';
+            dataPointsContainer.appendChild(header);
+            
+            // Add data points
+            dataPoints.forEach((point, index) => {
+                const pointElement = document.createElement('div');
+                pointElement.className = 'data-point';
+                pointElement.innerHTML = `
+                    <span>${point.x.toFixed(2)}</span>
+                    <span>${point.y.toFixed(2)}</span>
+                    <span>
+                        <button class="btn btn-secondary remove-point" data-index="${index}">🗑️ Hapus</button>
+                    </span>
+                `;
+                dataPointsContainer.appendChild(pointElement);
+            });
+            
+            // Add event listeners to remove buttons
+            document.querySelectorAll('.remove-point').forEach(button => {
+                button.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    removeDataPoint(index);
+                });
+            });
+        }
+        
+        function removeDataPoint(index) {
+            dataPoints.splice(index, 1);
+            updateDataPointsList();
+            updateStats();
+        }
+        
+        function updateStats() {
+            dataCount.textContent = dataPoints.length;
+            
+            if (dataPoints.length > 0) {
+                const sumX = dataPoints.reduce((sum, point) => sum + point.x, 0);
+                const sumY = dataPoints.reduce((sum, point) => sum + point.y, 0);
+                meanX.textContent = (sumX / dataPoints.length).toFixed(2);
+                meanY.textContent = (sumY / dataPoints.length).toFixed(2);
+            } else {
+                meanX.textContent = '-';
+                meanY.textContent = '-';
+            }
+        }
+        
+        function calculateRegression() {
+            if (dataPoints.length < 2) {
+                showError('Minimal diperlukan 2 titik data untuk menghitung regresi');
+                return;
+            }
+            
+            // Calculate necessary sums
+            const n = dataPoints.length;
+            let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, sumY2 = 0;
+            
+            dataPoints.forEach(point => {
+                sumX += point.x;
+                sumY += point.y;
+                sumXY += point.x * point.y;
+                sumX2 += point.x * point.x;
+                sumY2 += point.y * point.y;
+            });
+            
+            // Calculate slope (a) and intercept (b)
+            const denominator = (n * sumX2 - sumX * sumX);
+            
+            // Check for division by zero
+            if (denominator === 0) {
+                showError('Tidak dapat menghitung regresi: pembagian dengan nol');
+                return;
+            }
+            
+            const a = (n * sumXY - sumX * sumY) / denominator;
+            const b = (sumY - a * sumX) / n;
+            
+            // Calculate correlation coefficient (r)
+            const numerator = n * sumXY - sumX * sumY;
+            const denominatorR = Math.sqrt((n * sumX2 - sumX * sumX) * (n * sumY2 - sumY * sumY));
+            
+            // Check for division by zero
+            if (denominatorR === 0) {
+                showError('Tidak dapat menghitung koefisien korelasi: pembagian dengan nol');
+                return;
+            }
+            
+            const r = numerator / denominatorR;
+            
+            // Calculate coefficient of determination (r²)
+            const rSquared = r * r;
+            
+            // Update UI with results
+            regressionEquation.textContent = `y = ${a.toFixed(4)}x + ${b.toFixed(4)}`;
+            correlationCoefficient.textContent = r.toFixed(4);
+            determinationCoefficient.textContent = rSquared.toFixed(4);
+            
+            // Create or update chart
+            updateChart(a, b);
+            
+            // Clear any errors
+            clearError();
+        }
+        
+        function updateChart(slope, intercept) {
+            const ctx = document.getElementById('regression-chart').getContext('2d');
+            
+            // Prepare data for chart
+            const xValues = dataPoints.map(point => point.x);
+            const yValues = dataPoints.map(point => point.y);
+            
+            // Calculate min and max for regression line
+            const minX = Math.min(...xValues);
+            const maxX = Math.max(...xValues);
+            
+            const regressionLine = [
+                { x: minX, y: slope * minX + intercept },
+                { x: maxX, y: slope * maxX + intercept }
+            ];
+            
+            // Destroy existing chart if it exists
+            if (regressionChart) {
+                regressionChart.destroy();
+            }
+            
+            // Create new chart
+            regressionChart = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Data Points',
+                            data: dataPoints.map(point => ({x: point.x, y: point.y})),
+                            backgroundColor: 'rgba(52, 152, 219, 0.7)',
+                            borderColor: 'rgba(52, 152, 219, 1)',
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        },
+                        {
+                            label: 'Garis Regresi',
+                            data: regressionLine,
+                            type: 'line',
+                            backgroundColor: 'rgba(231, 76, 60, 0.2)',
+                            borderColor: 'rgba(231, 76, 60, 1)',
+                            borderWidth: 3,
+                            pointRadius: 0,
+                            fill: false,
+                            tension: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            position: 'bottom',
+                            title: {
+                                display: true,
+                                text: 'Nilai X',
+                                color: '#3498db',
+                                font: {
+                                    weight: 'bold',
+                                    size: 14
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Nilai Y',
+                                color: '#3498db',
+                                font: {
+                                    weight: 'bold',
+                                    size: 14
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: '#2c3e50',
+                                font: {
+                                    weight: 'bold',
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(52, 152, 219, 0.9)',
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            borderColor: 'rgba(255, 255, 255, 0.2)',
+                            borderWidth: 1,
+                            titleFont: {
+                                size: 13
+                            },
+                            bodyFont: {
+                                size: 13
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function resetData() {
+            dataPoints = [];
+            updateDataPointsList();
+            updateStats();
+            clearResults();
+            clearError();
+            
+            if (regressionChart) {
+                regressionChart.destroy();
+                regressionChart = null;
+            }
+            
+            xInput.focus();
+        }
+        
+        function clearResults() {
+            regressionEquation.textContent = '-';
+            correlationCoefficient.textContent = '-';
+            determinationCoefficient.textContent = '-';
+        }
+        
+        function saveChart() {
+            if (!regressionChart) {
+                showError('Tidak ada grafik untuk disimpan');
+                return;
+            }
+            
+            try {
+                const link = document.createElement('a');
+                link.download = 'grafik-regresi-linier.png';
+                link.href = regressionChart.toBase64Image();
+                link.click();
+            } catch (error) {
+                showError('Gagal menyimpan grafik: ' + error.message);
+            }
+        }
+        
+        function showError(message) {
+            inputError.textContent = message;
+            inputError.style.display = 'block';
+        }
+        
+        function clearError() {
+            inputError.textContent = '';
+            inputError.style.display = 'none';
+        }
+        
+        // Initialize with some sample data
+        function initializeWithSampleData() {
+            dataPoints = [
+                { x: 1, y: 2 },
+                { x: 2, y: 3 },
+                { x: 3, y: 5 },
+                { x: 4, y: 4 },
+                { x: 5, y: 6 }
+            ];
+            updateDataPointsList();
+            updateStats();
+        }
+        
+        // Initialize with sample data and generate QR code on page load
+        window.addEventListener('load', function() {
+            initializeWithSampleData();
+            generateQRCode();
+            calculateRegression(); // Calculate regression for sample data
+        });
+    </script>
+</body>
+</html>
